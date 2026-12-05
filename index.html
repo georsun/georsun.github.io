@@ -13,253 +13,165 @@
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE   personal site for recruiters: confident, precise, a little playful
-   IDEA    an engineering drawing sheet laid over a live FEA mesh
-   PICTURE full-screen hexagonal mesh that deflects under the cursor like a loaded plate; clicks send a pulse
+   IDEA    an engineering drawing set directly on a live FEA mesh, no boxes
+   PICTURE full-screen hexagonal mesh that deflects under the cursor and fades out softly wherever text sits
    COLOUR  pure black and white; strain shown by darker, heavier lines; night inverts
    TYPE    Geist throughout
-   LAYOUT  hero: open mesh with a drawing title block anchored bottom-left; below, solid sheets with mesh showing in the gaps; phone stacks */
-:root{--bg:#ffffff;--panel:#ffffff;--soft:#f2f2f2;--ink:#0a0a0a;--muted:#525252;--rule:#0a0a0a;--hair:rgba(0,0,0,.14);--pink:#0a0a0a;--pinkt:#0a0a0a;color-scheme:light}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#000000;--panel:#0a0a0a;--soft:#171717;--ink:#f5f5f5;--muted:#a3a3a3;--rule:#e5e5e5;--hair:rgba(255,255,255,.16);--pink:#f5f5f5;--pinkt:#f5f5f5;color-scheme:dark}}
-:root[data-theme=dark]{--bg:#000000;--panel:#0a0a0a;--soft:#171717;--ink:#f5f5f5;--muted:#a3a3a3;--rule:#e5e5e5;--hair:rgba(255,255,255,.16);--pink:#f5f5f5;--pinkt:#f5f5f5;color-scheme:dark}
+   LAYOUT  hero: huge name low-left on open mesh; sections as editorial rows, heading left and content right; phone stacks */
+:root{--bg:#ffffff;--ink:#0a0a0a;--muted:#525252;--hair:rgba(0,0,0,.14);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#000000;--ink:#f5f5f5;--muted:#a3a3a3;--hair:rgba(255,255,255,.16);color-scheme:dark}}
+:root[data-theme=dark]{--bg:#000000;--ink:#f5f5f5;--muted:#a3a3a3;--hair:rgba(255,255,255,.16);color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html{scroll-behavior:smooth;scroll-padding-top:76px}
+html{scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Geist,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
 #mesh{position:fixed;inset:0;width:100%;height:100%;z-index:0;display:block;pointer-events:none}
 .probe{display:none}
 #ci{color:var(--ink)}
-#cp{color:var(--pink)}
 .wrap{position:relative;z-index:1}
 a{color:inherit}
 h1,h2,h3{font-family:Geist,system-ui,sans-serif;font-weight:600;letter-spacing:-.03em;line-height:1.05;margin:0;text-wrap:balance}
-p{margin:0 0 14px}
-:focus-visible{outline:3px solid var(--pink);outline-offset:3px}
+p{margin:0 0 16px}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 .box{max-width:calc(1240px + 10vw);margin:0 auto;padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
-nav.top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--hair)}
-nav.top .box{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 24px;min-height:60px}
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 24px;min-height:72px}
 .brand{font-weight:600;font-size:18px;text-decoration:none;letter-spacing:-.02em}
-.links{display:flex;flex-wrap:wrap;gap:0 4px}
+.links{display:flex;flex-wrap:wrap;margin-right:-10px}
 .links a{display:inline-flex;align-items:center;min-height:44px;padding:0 10px;text-decoration:none;font-size:15px;font-weight:500;color:var(--muted)}
-.links a:hover{color:var(--ink);text-decoration:underline;text-decoration-color:var(--pink);text-underline-offset:6px;text-decoration-thickness:2px}
-.hero{min-height:min(calc(100svh - 60px),880px);display:flex;flex-direction:column;justify-content:space-between;gap:28px;padding-top:clamp(20px,4vw,44px);padding-bottom:clamp(28px,5vw,64px)}
-.hint{align-self:flex-end;margin:0;background:var(--panel);border:1px solid var(--hair);padding:8px 14px;font-size:14px;color:var(--muted);max-width:32ch}
-.hint b{color:var(--ink);font-weight:600}
-.tb{background:var(--panel);border:1.5px solid var(--rule);max-width:840px;box-shadow:8px 8px 0 var(--ink)}
-.tb .name{padding:clamp(22px,3.4vw,36px)}
-.tb h1{font-size:clamp(52px,9vw,96px);font-weight:600;letter-spacing:-.045em}
-.tb .name p{margin:16px 0 0;font-size:17px;color:var(--muted);max-width:58ch}
-.cells{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1.5px;background:var(--rule);border-top:1.5px solid var(--rule);border-bottom:1.5px solid var(--rule)}
-.cell{background:var(--panel);padding:12px 16px}
-.cell small{display:block;font-size:13px;color:var(--muted);margin-bottom:2px}
-.cell b{display:block;font-weight:600;font-size:15px;line-height:1.35}
-.acts{display:flex;flex-wrap:wrap;gap:10px;padding:16px}
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);font:500 15px/1 Geist,system-ui,sans-serif;text-decoration:none;cursor:pointer;transition:transform .15s,background .15s}
-.btn:hover{transform:translate(-2px,-2px);box-shadow:2px 2px 0 var(--pink)}
-.btn.pri{background:var(--ink);color:var(--panel)}
-main{display:grid;gap:clamp(22px,3vw,36px);padding-bottom:clamp(36px,5vw,72px)}
-.sheet{background:var(--panel);border:1.5px solid var(--rule);padding:clamp(22px,3.6vw,48px)}
-.sheet h2{font-size:clamp(32px,4vw,46px);margin-bottom:clamp(18px,2.4vw,28px)}
-.about{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start}
-.about p{font-size:17px;max-width:62ch}
-.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 28px}
-.fig{border-top:1.5px solid var(--rule);padding-top:10px}
-.fig .n{display:block;font-weight:600;font-size:clamp(36px,4.2vw,50px);line-height:1;color:var(--pink);white-space:nowrap;letter-spacing:-.04em}
-.fig .l{display:block;margin-top:8px;font-size:15px;line-height:1.45;color:var(--muted)}
-.role{display:grid;grid-template-columns:minmax(0,12.5em) minmax(0,1fr);gap:6px 36px;padding:26px 0;border-top:1px solid var(--hair)}
-.role:first-of-type{border-top:0;padding-top:0}
-.when{font-size:15px;color:var(--muted)}
-.when b{display:block;color:var(--ink);font-weight:600;white-space:nowrap}
-.role h3{font-size:clamp(21px,2.2vw,24px)}
+.links a:hover{color:var(--ink);text-decoration:underline;text-underline-offset:6px}
+.hero{min-height:min(calc(100svh - 72px),920px);display:flex;flex-direction:column;justify-content:flex-end;padding-top:40px;padding-bottom:clamp(48px,7vw,88px)}
+.hero h1{font-size:clamp(60px,11vw,140px);letter-spacing:-.055em;line-height:.92;align-self:flex-start}
+.lede{font-size:clamp(18px,1.8vw,21px);line-height:1.5;max-width:46ch;margin:24px 0 0;color:var(--muted);align-self:flex-start}
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px 28px;margin-top:36px;max-width:1040px}
+.fact{border-top:1.5px solid var(--ink);padding-top:10px}
+.fact small{display:block;font-size:13px;color:var(--muted)}
+.fact b{display:block;font-weight:500;font-size:15px;line-height:1.35;margin-top:2px}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:32px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 20px;border:1.5px solid var(--ink);background:var(--bg);color:var(--ink);font:500 15px/1 Geist,system-ui,sans-serif;text-decoration:none;cursor:pointer;transition:transform .15s}
+.btn:hover{transform:translateY(-2px)}
+.btn.pri{background:var(--ink);color:var(--bg)}
+.sec{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.3fr);gap:20px clamp(32px,5vw,80px);padding-top:clamp(56px,8vw,112px);padding-bottom:clamp(56px,8vw,112px);border-top:1px solid var(--hair)}
+.sec h2{font-size:clamp(32px,4vw,48px);align-self:start}
+.big ul{margin:0;padding-left:1.15em}
+.big li{font-size:clamp(17px,1.5vw,19px);margin:0 0 12px;max-width:62ch}
+.big li::marker{color:var(--muted)}
+.figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px 28px;margin-top:40px}
+.fig{border-top:1.5px solid var(--ink);padding-top:12px}
+.fig .n{display:block;font-weight:600;font-size:clamp(34px,4vw,52px);line-height:1;letter-spacing:-.045em;white-space:nowrap}
+.fig .l{display:block;margin-top:10px;font-size:15px;line-height:1.45;color:var(--muted)}
+.role{display:grid;grid-template-columns:minmax(0,10.5em) minmax(0,1fr);gap:6px 32px;padding:30px 0;border-top:1px solid var(--hair)}
+.role:first-child{border-top:0;padding-top:4px}
+.when{font-size:15px;color:var(--muted);align-self:start}
+.when b{display:block;color:var(--ink);font-weight:500;white-space:nowrap}
+.role h3{font-size:clamp(21px,2.2vw,24px);align-self:start}
 .co{margin:6px 0 12px;font-weight:500;color:var(--muted)}
 .role ul{margin:0;padding-left:1.15em}
-.role li{margin:7px 0;max-width:76ch}
+.role li{margin:8px 0;max-width:72ch}
 .role li::marker{color:var(--muted)}
-.also{margin:8px 0 0;padding-top:18px;border-top:1px solid var(--hair);color:var(--muted);font-size:15px}
-.sk{display:grid;grid-template-columns:minmax(0,12.5em) minmax(0,1fr);gap:8px 36px;padding:16px 0;border-top:1px solid var(--hair);align-items:baseline}
-.sk:first-of-type{border-top:0;padding-top:0}
-.sk h3{font-size:18px}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
-.chips li{border:1px solid var(--hair);background:var(--soft);padding:5px 11px;font-size:14px;line-height:1.3}
-.play{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.5px;background:var(--rule);border:1.5px solid var(--rule)}
-.play article{background:var(--panel);padding:clamp(18px,2.4vw,28px);display:flex;flex-direction:column}
-.play .wide{grid-column:span 2}
-.play h3{font-size:21px;margin:14px 0 8px}
-.play p{margin:0;font-size:15.5px;color:var(--muted);max-width:60ch}
-.ico{width:52px;height:52px;fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
-.ico .f{fill:var(--ink)}
-.ico.car{width:150px;height:60px}
-.contact{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:end}
-.contact p{font-size:17px;max-width:52ch;margin:0}
-.mail{font-weight:500;font-size:clamp(22px,2.8vw,32px);overflow-wrap:anywhere;margin-bottom:16px;letter-spacing:-.01em}
-.mail a{text-decoration:underline;text-decoration-color:var(--pink);text-underline-offset:6px;text-decoration-thickness:2px}
+.also{margin:4px 0 0;padding-top:20px;border-top:1px solid var(--hair);color:var(--muted);font-size:15px}
+.mail{font-weight:500;font-size:clamp(26px,3.6vw,44px);letter-spacing:-.03em;line-height:1.15;overflow-wrap:anywhere;margin:0 0 24px}
+.mail a{text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:8px}
 .row{display:flex;flex-wrap:wrap;gap:10px}
-footer{background:var(--panel);border-top:1.5px solid var(--rule);font-size:14px;color:var(--muted)}
-footer .box{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 20px;padding-top:18px;padding-bottom:18px}
-@media (max-width:900px){.about{grid-template-columns:1fr}.figs{grid-template-columns:repeat(3,minmax(0,1fr))}.contact{grid-template-columns:1fr;align-items:start}}
-@media (max-width:760px){.cells,.play{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (max-width:480px){.play{grid-template-columns:1fr}.play .wide{grid-column:auto}}
-@media (max-width:640px){.role,.sk{grid-template-columns:1fr}.figs{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{min-height:auto;gap:0}.hint{align-self:stretch;max-width:none;margin-bottom:clamp(150px,34svh,260px)}.links a{padding:0 8px}}
+.say p{font-size:clamp(17px,1.5vw,19px);max-width:52ch;color:var(--muted)}
+footer .box{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 20px;padding-top:24px;padding-bottom:28px;font-size:14px;color:var(--muted)}
+footer .line{border-top:1px solid var(--hair)}
+@media (min-width:861px){.sec h2{position:sticky;top:32px}}
+@media (max-width:860px){.sec{grid-template-columns:1fr}.facts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:640px){.role{grid-template-columns:1fr}.figs{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{min-height:min(92svh,820px)}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn{transition:none}.btn:hover{transform:none}}
 </style>
 </head>
 <body>
 <canvas id="mesh" aria-hidden="true"></canvas>
-<span id="ci" class="probe"></span><span id="cp" class="probe"></span>
+<span id="ci" class="probe"></span>
 <div class="wrap">
 
-<nav class="top" aria-label="Main">
-  <div class="box">
-    <a class="brand" href="#top">George Sun</a>
-    <div class="links"><a href="#about">Who is George?</a><a href="#experience">Work</a><a href="#skills">Toolbox</a><a href="#play">Off the clock</a><a href="#contact">Say hi</a></div>
-  </div>
+<nav class="top box" aria-label="Main">
+  <a class="brand" href="#top">George Sun</a>
+  <div class="links"><a href="#experience">Work</a><a href="#contact">Say hi</a></div>
 </nav>
 
 <header class="hero box" id="top">
-  <p class="hint" id="hint">Move your cursor across the mesh to load it. <b>Click</b> anywhere to send a pulse.</p>
-  <div class="tb">
-    <div class="name">
-      <h1>George Sun</h1>
-      <p>I get hardware and AI systems into production. Technical program management at Tesla, supplier quality at Mercedes-AMG PETRONAS F1, and manufacturing and design engineering before that.</p>
-    </div>
-    <div class="cells">
-      <div class="cell"><small>Studying</small><b>Mechanical Engineering, University of Waterloo</b></div>
-      <div class="cell"><small>Graduating</small><b>April 2028</b></div>
-      <div class="cell"><small>Currently</small><b>TPM Intern, Tesla Megafactory</b></div>
-      <div class="cell"><small>Looking for</small><b>Summer 2027 PM and TPM internships</b></div>
-    </div>
-    <div class="acts">
-      <a class="btn pri" href="mailto:grsun@uwaterloo.ca">Email me</a>
-      <a class="btn" href="https://www.linkedin.com/in/george-sun-/" target="_blank" rel="noopener">LinkedIn</a>
-      <a class="btn" href="#experience">See my work</a>
-    </div>
+  <h1>George Sun</h1>
+  <div class="facts">
+    <div class="fact"><small>Studying</small><b>Mechanical Engineering, University of Waterloo</b></div>
+    <div class="fact"><small>Graduating</small><b>April 2028</b></div>
+    <div class="fact"><small>Currently</small><b>TPM Intern, Tesla Megafactory</b></div>
+    <div class="fact"><small>Looking for</small><b>Summer 2027 PM and TPM internships</b></div>
+  </div>
+  <div class="acts">
+    <a class="btn pri" href="mailto:grsun@uwaterloo.ca">Email me</a>
+    <a class="btn" href="https://www.linkedin.com/in/george-sun-/" target="_blank" rel="noopener">LinkedIn</a>
+    <a class="btn" href="#experience">See my work</a>
   </div>
 </header>
 
 <main class="box">
 
-  <section class="sheet about" id="about">
-    <div>
-      <h2>Who is George?</h2>
-      <p>A Mechanical Engineering co-op student at the University of Waterloo, originally from the Greater Toronto Area, who has spent most of his co-op terms on factory floors and in a Formula One team's quality department.</p>
-      <p>Right now I'm a Technical Program Manager intern on Tesla's Megapack line in Lathrop, California, deploying AI camera inspection and rolling out internal AI agents. Before that I ran supplier quality and built tooling software at Mercedes-AMG PETRONAS F1, bought capital equipment for Tesla's stamping shop, and designed wearable hardware at Cognixion. The common thread: find what's actually broken, get the people who own it in a room, and follow the fix all the way to production.</p>
-      <p>Before engineering I spent a year and a half selling at Best Buy, which is where I learned to talk to anyone. These days, when I'm not at work, I'm usually in the garage, on the ice or in the boxing gym. More on that <a href="#play">below</a>.</p>
-    </div>
-    <div class="figs">
-      <div class="fig"><span class="n">96.0%</span><span class="l">Detection recall on a Tesla part-inspection model, up from 83.6%</span></div>
-      <div class="fig"><span class="n">8</span><span class="l">AI camera inspection stations delivered to production</span></div>
-      <div class="fig"><span class="n">$350K</span><span class="l">CapEx saved on Tesla's first end-of-line stamping lift assist</span></div>
-      <div class="fig"><span class="n">£10K/yr</span><span class="l">Calibration spend cut at Mercedes-AMG F1</span></div>
-      <div class="fig"><span class="n">7→2 days</span><span class="l">Torque tool downtime after the in-house verification program</span></div>
-      <div class="fig"><span class="n">4×</span><span class="l">Longer wear time for the Cognixion Axon R headset cushion</span></div>
-    </div>
-  </section>
-
-  <section class="sheet" id="experience">
+  <section class="sec" id="experience">
     <h2>Where I've worked</h2>
-
-    <article class="role">
-      <div class="when"><b>Sep 2026 – Present</b>Lathrop, CA</div>
-      <div>
-        <h3>Technical Program Manager Intern</h3>
-        <p class="co">Tesla, Megafactory</p>
-        <ul>
-          <li>Delivered 8 AI-powered camera inspection stations to production by running the deployment schedule across 7 engineering, maintenance, IT and manufacturing teams, reaching 100% inspection coverage and catching 3–5 defects per shift.</li>
-          <li>Raised detection recall on a part-inspection model from 83.6% to 96.0% by diagnosing a regression and running iterative test-and-retrain cycles against live production data.</li>
-          <li>Standardized vision failure response across every deployment with a documentation template and a failure reaction plan that sends automated fault notifications to the responsible engineers.</li>
-          <li>Managed the production-floor rollout of internal AI agents built on Grok and Anthropic models: mapped user journeys, wrote product requirements, connected data sources and refined prompts with end users.</li>
-        </ul>
-      </div>
-    </article>
-
-    <article class="role">
-      <div class="when"><b>Jun 2025 – Apr 2026</b>Brackley, United Kingdom</div>
-      <div>
-        <h3>Supplier Quality Engineer Intern</h3>
-        <p class="co">Mercedes-AMG PETRONAS Formula One Team</p>
-        <ul>
-          <li>Took an in-house torque tool verification program from inception to release, defining ISO-based procedures and procuring calibration equipment, cutting calibration spend by £10,000 a year and tool downtime from 7 days to 2.</li>
-          <li>Eliminated manual torque-tool result processing with a Python/Streamlit app that applies ISO 6789-2 limits to Norbar readings, decides pass or fail, and generates timestamped PDF records.</li>
-          <li>Delivered a time-critical suspension part on schedule after a supplier miss by setting the critical path with machinists and aligning design and supply chain on relaxing non-critical tolerances.</li>
-          <li>Improved quality scores across a 40-supplier portfolio by automating NCR reporting in VBA and applying RCA/8D to defect trends.</li>
-        </ul>
-      </div>
-    </article>
-
-    <article class="role">
-      <div class="when"><b>Jan 2025 – May 2025</b>Sparks, NV</div>
-      <div>
-        <h3>Manufacturing Engineer Intern, Metal Stamping</h3>
-        <p class="co">Tesla, Gigafactory Nevada</p>
-        <ul>
-          <li>Owned technical procurement of the first end-of-line stamping lift assist over 5 months, running the RFQ and PO process across 5 suppliers and 4 internal teams and setting the standard for future lift assist designs.</li>
-          <li>Saved $350K in CapEx, taking the project from $1.1M to a $750K PO while adding previously excluded electrical work, by negotiating with vendors alongside the GSM team.</li>
-          <li>Organized 1,200+ KUKA robot end-of-arm tools across about 45 stamping operations with storage carts designed in CATIA V5 and a floor layout in AutoCAD.</li>
-        </ul>
-      </div>
-    </article>
-
-    <article class="role">
-      <div class="when"><b>Sep 2023 – Dec 2023</b>Toronto, ON</div>
-      <div>
-        <h3>Mechanical Design Engineer Intern</h3>
-        <p class="co">Cognixion</p>
-        <ul>
-          <li>Led the design, prototyping and manufacturing of a skin-contacting foam cushion for the Axon R headset over 3 iterations validated with pressure mapping and comfort trials, making the headset wearable 4× longer.</li>
-          <li>Reduced part cost by 10% with GD&amp;T drawings for CNC-machined and injection-moulded parts and DFM revisions to SolidWorks models.</li>
-          <li>Released the production foam to a 20-unit vendor build by specifying hardness, density and compression set, then screening 20+ vendor samples against that spec.</li>
-        </ul>
-      </div>
-    </article>
-
-    <p class="also">Earlier co-ops: Multimatic (test engineering) and Litens Automotive Group.</p>
-  </section>
-
-  <section class="sheet" id="skills">
-    <h2>Toolbox</h2>
-    <div class="sk"><h3>Program management</h3><ul class="chips"><li>Scheduling and critical path</li><li>Dependency and risk tracking</li><li>Cross-functional coordination</li><li>RFQ/PO and vendor negotiation</li><li>Confluence</li><li>JIRA</li></ul></div>
-    <div class="sk"><h3>AI and vision</h3><ul class="chips"><li>YOLO detection models</li><li>Annotation and retraining</li><li>RTSP camera integration</li><li>AI agent rollout and prompting</li></ul></div>
-    <div class="sk"><h3>Programming</h3><ul class="chips"><li>Python</li><li>C++</li><li>Streamlit</li><li>openpyxl</li><li>Excel/VBA</li></ul></div>
-    <div class="sk"><h3>Hardware</h3><ul class="chips"><li>SolidWorks (CSWA certified)</li><li>CATIA V5</li><li>AutoCAD</li><li>GD&amp;T</li><li>DFM</li></ul></div>
-    <div class="sk"><h3>Quality</h3><ul class="chips"><li>RCA/8D</li><li>Pareto analysis</li><li>ISO 9001</li><li>ISO 13485</li></ul></div>
-  </section>
-
-  <section class="sheet" id="play">
-    <h2>Off the clock</h2>
-    <div class="play">
-      <article class="wide">
-        <svg class="ico car" viewBox="0 0 120 48" aria-hidden="true"><path d="M6 36v-8l10-4 18-3 16-11h34l18 12 10 3v11"/><path d="M50 21h52M68 10v11"/><circle cx="30" cy="37" r="7"/><circle cx="92" cy="37" r="7"/><path d="M6 36h17M37 36h48M99 36h15"/></svg>
-        <h3>Cars</h3>
-        <p>The hobby I put the most hours into. I do my own maintenance and modifications, and automotive tuning is the rabbit hole I keep going back to. Engineering school just gave me better words for why things break.</p>
-      </article>
-      <article>
-        <svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><path d="M33 4L23 36H9v5h17l12-37"/><ellipse cx="38" cy="38" rx="6" ry="2.5"/><path d="M32 38v3c0 1.4 2.7 2.5 6 2.5s6-1.1 6-2.5v-3"/></svg>
-        <h3>Hockey</h3>
-        <p>Grew up in the GTA, so this one was never really optional. I play whenever I can get ice time.</p>
-      </article>
-      <article>
-        <svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><path d="M16 33l-3-7c-4-1-5-6-1-8l2-1c0-9 6-13 13-13 9 0 13 6 12 15l-2 14z"/><path d="M14 17c3 0 5 2 5 5M15 33h22v9H15z"/></svg>
-        <h3>Boxing and the gym</h3>
-        <p>Boxing for the conditioning and the focus, lifting for everything else. Keeps me sane through a busy co-op term.</p>
-      </article>
-      <article>
-        <svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><ellipse cx="19" cy="32" rx="15" ry="7"/><path d="M4 32v3c0 3.9 6.7 7 15 7s15-3.1 15-7v-3M33 30l12-6M15 20c-2-3 2-5 0-8M22 20c-2-3 2-5 0-8"/></svg>
-        <h3>Cooking</h3>
-        <p>I cook most of my own meals, which matters when you move cities every four months.</p>
-      </article>
-      <article>
-        <svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><circle cx="21" cy="26" r="16"/><circle cx="21" cy="26" r="5"/><circle cx="21" cy="26" r="1" class="f"/><path d="M42 6v18l-12 8"/><circle cx="42" cy="6" r="2"/></svg>
-        <h3>DJing</h3>
-        <p>The newest one. Learning to mix with Spotify Mix and the Camelot wheel, which turns out to be a lot of music theory.</p>
-      </article>
-    </div>
-  </section>
-
-  <section class="sheet contact" id="contact">
     <div>
-      <h2>Say hi</h2>
-      <p>Email is the fastest way to reach me. I'm looking for Summer 2027 product and technical program management internships.</p>
+      <article class="role">
+        <div class="when"><b>Sep 2026 – Present</b>Lathrop, CA</div>
+        <div>
+          <h3>Technical Program Manager Intern</h3>
+          <p class="co">Tesla, Megafactory</p>
+          <ul>
+            <li>Delivered 8 AI-powered camera inspection stations to production by running the deployment schedule across 7 engineering, maintenance, IT and manufacturing teams, reaching 100% inspection coverage and catching 3–5 defects per shift.</li>
+            <li>Raised detection recall on a part-inspection model from 83.6% to 96.0% by diagnosing a regression and running iterative test-and-retrain cycles against live production data.</li>
+            <li>Standardized vision failure response across every deployment with a documentation template and a failure reaction plan that sends automated fault notifications to the responsible engineers.</li>
+            <li>Managed the production-floor rollout of internal AI agents built on Grok and Anthropic models: mapped user journeys, wrote product requirements, connected data sources and refined prompts with end users.</li>
+          </ul>
+        </div>
+      </article>
+
+      <article class="role">
+        <div class="when"><b>Jun 2025 – Apr 2026</b>Brackley, United Kingdom</div>
+        <div>
+          <h3>Supplier Quality Engineer Intern</h3>
+          <p class="co">Mercedes-AMG PETRONAS Formula One Team</p>
+          <ul>
+            <li>Took an in-house torque tool verification program from inception to release, defining ISO-based procedures and procuring calibration equipment, cutting calibration spend by £10,000 a year and tool downtime from 7 days to 2.</li>
+            <li>Eliminated manual torque-tool result processing with a Python/Streamlit app that applies ISO 6789-2 limits to Norbar readings, decides pass or fail, and generates timestamped PDF records.</li>
+            <li>Delivered a time-critical suspension part on schedule after a supplier miss by setting the critical path with machinists and aligning design and supply chain on relaxing non-critical tolerances.</li>
+            <li>Improved quality scores across a 40-supplier portfolio by automating NCR reporting in VBA and applying RCA/8D to defect trends.</li>
+          </ul>
+        </div>
+      </article>
+
+      <article class="role">
+        <div class="when"><b>Jan 2025 – May 2025</b>Sparks, NV</div>
+        <div>
+          <h3>Manufacturing Engineer Intern, Metal Stamping</h3>
+          <p class="co">Tesla, Gigafactory Nevada</p>
+          <ul>
+            <li>Owned technical procurement of the first end-of-line stamping lift assist over 5 months, running the RFQ and PO process across 5 suppliers and 4 internal teams and setting the standard for future lift assist designs.</li>
+            <li>Saved $350K in CapEx, taking the project from $1.1M to a $750K PO while adding previously excluded electrical work, by negotiating with vendors alongside the GSM team.</li>
+            <li>Organized 1,200+ KUKA robot end-of-arm tools across about 45 stamping operations with storage carts designed in CATIA V5 and a floor layout in AutoCAD.</li>
+          </ul>
+        </div>
+      </article>
+
+      <article class="role">
+        <div class="when"><b>Sep 2023 – Dec 2023</b>Toronto, ON</div>
+        <div>
+          <h3>Mechanical Design Engineer Intern</h3>
+          <p class="co">Cognixion</p>
+          <ul>
+            <li>Led the design, prototyping and manufacturing of a skin-contacting foam cushion for the Axon R headset over 3 iterations validated with pressure mapping and comfort trials, making the headset wearable 4× longer.</li>
+            <li>Reduced part cost by 10% with GD&amp;T drawings for CNC-machined and injection-moulded parts and DFM revisions to SolidWorks models.</li>
+            <li>Released the production foam to a 20-unit vendor build by specifying hardness, density and compression set, then screening 20+ vendor samples against that spec.</li>
+          </ul>
+        </div>
+      </article>
+
     </div>
+  </section>
+
+  <section class="sec say" id="contact">
+    <h2>Say hi</h2>
     <div>
       <p class="mail"><a href="mailto:grsun@uwaterloo.ca">grsun@uwaterloo.ca</a></p>
+      <p>Email is the fastest way to reach me. I'm looking for Summer 2027 product and technical program management internships.</p>
       <div class="row">
         <button class="btn pri" id="copy" type="button">Copy email</button>
         <a class="btn" href="mailto:grsun@uwaterloo.ca">Send email</a>
@@ -270,7 +182,7 @@ footer .box{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 20
 
 </main>
 
-<footer><div class="box"><span>© 2026 George Sun</span><span>Mechanical Engineering, University of Waterloo</span></div></footer>
+<footer><div class="line"></div><div class="box"><span>© 2026 George Sun</span><span>Mechanical Engineering, University of Waterloo</span></div></footer>
 </div>
 
 <script>
@@ -278,15 +190,18 @@ footer .box{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 20
   const cv = document.getElementById('mesh');
   const ctx = cv.getContext('2d');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
-  const coarse = matchMedia('(pointer: coarse)');
-  const R = 170, F = 46, K = 0.07, DAMP = 0.84, B = 7, LIFE = 1700;
-  let W = 0, H = 0, A = 24, cols = 0, rows = 0, N = [], raf = 0;
-  let ink = [6, 34, 46], pk = [255, 46, 126];
+  const R = 170, F = 46, K = 0.07, DAMP = 0.84, LIFE = 1700;
+  const KB = 7, CB = 5, PAD = 10, FADE = 48, MIN = 0.07;
+  let W = 0, H = 0, A = 24, cols = 0, rows = 0, N = [], raf = 0, ink = [10, 10, 10], rects = [];
   const m = { x: 0, y: 0, tx: 0, ty: 0, last: -1e9 };
   const waves = [];
+  // Text the mesh fades away from, so the words sit directly on the background and stay readable.
+  const calmEls = [...document.querySelectorAll('.brand,.links a,h1,h2,.fact,.btn,.big li,.when,.role h3,.co,.role li,.mail,.say p,footer span')];
 
-  const rgb = id => (getComputedStyle(document.getElementById(id)).color.match(/[\d.]+/g) || [0, 0, 0]).slice(0, 3).map(Number);
-  function readColors() { ink = rgb('ci'); pk = rgb('cp'); if (reduce.matches) draw(); }
+  function readColors() {
+    ink = (getComputedStyle(document.getElementById('ci')).color.match(/[\d.]+/g) || [0, 0, 0]).slice(0, 3).map(Number);
+    if (reduce.matches) draw();
+  }
 
   function build() {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -302,9 +217,29 @@ footer .box{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 20
     N = [];
     for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
       const x = ox + i * hw, y = oy + j * rh + ((i + j) & 1 ? A / 2 : 0);
-      N.push({ x0: x, y0: y, x, y, vx: 0, vy: 0, d: 0 });
+      N.push({ x0: x, y0: y, x, y, vx: 0, vy: 0, d: 0, c: 1 });
     }
     if (m.last < 0) { m.x = m.tx = W * 0.7; m.y = m.ty = H * 0.4; }
+  }
+
+  function measure() {
+    rects = [];
+    for (const el of calmEls) {
+      const r = el.getBoundingClientRect();
+      if (r.width && r.bottom > -FADE && r.top < H + FADE) rects.push([r.left - PAD, r.top - PAD, r.right + PAD, r.bottom + PAD]);
+    }
+  }
+
+  function calmAt(x, y) {
+    let c = 1;
+    for (const r of rects) {
+      const dx = Math.max(r[0] - x, 0, x - r[2]), dy = Math.max(r[1] - y, 0, y - r[3]);
+      if (dx < FADE && dy < FADE) {
+        const d = Math.hypot(dx, dy);
+        if (d < FADE) { const f = MIN + (1 - MIN) * (d / FADE); if (f < c) c = f; }
+      }
+    }
+    return c;
   }
 
   function physics(t) {
@@ -325,25 +260,28 @@ footer .box{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 20
   }
 
   function draw() {
+    measure();
+    for (const n of N) n.c = calmAt(n.x, n.y);
     ctx.clearRect(0, 0, W, H);
-    const paths = Array.from({ length: B }, () => new Path2D());
-    const bucket = v => Math.min(B - 1, Math.floor(Math.pow(Math.min(v / (F * 0.75), 1), 0.7) * B));
+    const paths = Array.from({ length: KB * CB }, () => new Path2D());
+    const kq = v => Math.min(KB - 1, Math.floor(Math.pow(Math.min(v / (F * 0.75), 1), 0.7) * KB));
+    const cq = c => Math.min(CB - 1, Math.round((c - MIN) / (1 - MIN) * (CB - 1)));
+    const seg = (a, b) => { const p = paths[kq((a.d + b.d) / 2) * CB + cq(Math.min(a.c, b.c))]; p.moveTo(a.x, a.y); p.lineTo(b.x, b.y); };
     for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
       const a = N[j * cols + i];
-      if (i < cols - 1) { const b = N[j * cols + i + 1], p = paths[bucket((a.d + b.d) / 2)]; p.moveTo(a.x, a.y); p.lineTo(b.x, b.y); }
-      if (j < rows - 1 && (i + j) & 1) { const b = N[(j + 1) * cols + i], p = paths[bucket((a.d + b.d) / 2)]; p.moveTo(a.x, a.y); p.lineTo(b.x, b.y); }
+      if (i < cols - 1) seg(a, N[j * cols + i + 1]);
+      if (j < rows - 1 && (i + j) & 1) seg(a, N[(j + 1) * cols + i]);
     }
-    for (let b = 0; b < B; b++) {
-      const k = b / (B - 1);
-      const c = ink.map((v, i) => Math.round(v + (pk[i] - v) * k));
-      ctx.strokeStyle = `rgb(${c[0]},${c[1]},${c[2]})`;
-      ctx.globalAlpha = 0.1 + 0.8 * k;
+    ctx.strokeStyle = `rgb(${ink[0]},${ink[1]},${ink[2]})`;
+    for (let kb = 0; kb < KB; kb++) for (let cb = 0; cb < CB; cb++) {
+      const k = kb / (KB - 1), c = MIN + (1 - MIN) * cb / (CB - 1);
+      ctx.globalAlpha = (0.1 + 0.8 * k) * c;
       ctx.lineWidth = 1 + k * 1.1;
-      ctx.stroke(paths[b]);
+      ctx.stroke(paths[kb * CB + cb]);
     }
     const dots = new Path2D();
-    for (const n of N) if (n.d > F * 0.3) { const s = 1 + Math.min(n.d / F, 1) * 1.8; dots.moveTo(n.x + s, n.y); dots.arc(n.x, n.y, s, 0, Math.PI * 2); }
-    ctx.globalAlpha = 0.9; ctx.fillStyle = `rgb(${pk[0]},${pk[1]},${pk[2]})`; ctx.fill(dots);
+    for (const n of N) if (n.d > F * 0.3 && n.c > 0.6) { const s = 1 + Math.min(n.d / F, 1) * 1.8; dots.moveTo(n.x + s, n.y); dots.arc(n.x, n.y, s, 0, Math.PI * 2); }
+    ctx.globalAlpha = 0.9; ctx.fillStyle = ctx.strokeStyle; ctx.fill(dots);
     ctx.globalAlpha = 1;
   }
 
@@ -372,22 +310,20 @@ footer .box{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 20
     if (!reduce.matches) { waves.push({ x: e.clientX, y: e.clientY, t: performance.now() }); if (waves.length > 6) waves.shift(); }
   }, { passive: true });
   document.addEventListener('mouseout', e => { if (!e.relatedTarget) m.last = -1e9; });
+  addEventListener('scroll', () => { if (reduce.matches) draw(); }, { passive: true });
 
   let rt = 0, lastW = innerWidth, lastH = innerHeight;
   addEventListener('resize', () => {
     clearTimeout(rt);
     rt = setTimeout(() => {
       if (innerWidth !== lastW || Math.abs(innerHeight - lastH) > 140) { lastW = innerWidth; lastH = innerHeight; start(); }
-      else { W = innerWidth; H = innerHeight; }
+      else { W = innerWidth; H = innerHeight; if (reduce.matches) draw(); }
     }, 150);
   });
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', readColors);
   new MutationObserver(readColors).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
   reduce.addEventListener('change', start);
-
-  const hint = document.getElementById('hint');
-  if (reduce.matches) hint.textContent = 'The background mesh is paused because your device prefers reduced motion.';
-  else if (coarse.matches) hint.innerHTML = 'Drag across the mesh to load it. <b>Tap</b> anywhere to send a pulse.';
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (reduce.matches) draw(); });
 
   const copy = document.getElementById('copy');
   copy.addEventListener('click', async () => {
